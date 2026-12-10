@@ -7,27 +7,58 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SMART IRCU">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta id="tc" name="theme-color" content="#5c2457">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-  html, body { margin: 0; height: 100%; background: #fff; }
-  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  :root { --bg: #5c2457; --fg: #ffffff; }
+  html, body { margin: 0; height: 100%; background: var(--bg); }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
   #splash {
-    position: fixed; inset: 0; z-index: 2; background: #fff;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-    font-family: system-ui, sans-serif; color: #5c2457; transition: opacity .4s;
+    position: fixed; inset: 0; z-index: 2; background: var(--bg); color: var(--fg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    font-family: system-ui, sans-serif; font-size: 16px; transition: opacity .4s;
   }
-  #splash img { width: 140px; height: 140px; border-radius: 30px; box-shadow: 0 8px 24px rgba(92,36,87,.3); }
+  #splash img { width: 160px; height: 160px; border-radius: 36px; }
   #splash.hide { opacity: 0; pointer-events: none; }
+  .dots span { display: inline-block; width: 8px; height: 8px; margin: 0 4px; border-radius: 50%;
+    background: var(--fg); opacity: .3; animation: b 1.2s infinite; }
+  .dots span:nth-child(2) { animation-delay: .2s; }
+  .dots span:nth-child(3) { animation-delay: .4s; }
+  @keyframes b { 50% { opacity: 1; } }
 </style>
 </head>
 <body>
-<div id="splash"><img src="apple-touch-icon.png" alt=""><div>กำลังเปิดระบบ...</div></div>
+<div id="splash">
+  <img id="ico" src="apple-touch-icon.png" alt="">
+  <div>กำลังเปิดระบบ</div>
+  <div class="dots"><span></span><span></span><span></span></div>
+</div>
 <iframe src="https://script.google.com/macros/s/AKfycbzWnINp4vvS_tcDiAmWOvCdyq_fRzAPHrM5hWJXzNMzgNSdZvC4Flj9bLeH_RCzeFUKhA/exec"
         title="SMART IRCU" allow="clipboard-write; fullscreen"
         onload="document.getElementById('splash').classList.add('hide')"></iframe>
 <script>
+  // อ่านสีพื้นหลังจากมุมซ้ายบนของไอคอน แล้วใช้เป็นสีหน้าจอรอ
+  (function () {
+    var img = document.getElementById('ico');
+    function pick() {
+      try {
+        var c = document.createElement('canvas');
+        c.width = c.height = 4;
+        var g = c.getContext('2d');
+        g.drawImage(img, 0, 0, 4, 4);
+        var d = g.getImageData(1, 1, 1, 1).data;
+        if (d[3] < 200) return; // โปร่งใส ใช้สีสำรอง
+        var hex = '#' + [d[0], d[1], d[2]].map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
+        var lum = (0.299 * d[0] + 0.587 * d[1] + 0.114 * d[2]) / 255;
+        var r = document.documentElement.style;
+        r.setProperty('--bg', hex);
+        r.setProperty('--fg', lum > 0.6 ? '#1c1c1c' : '#ffffff');
+        document.getElementById('tc').setAttribute('content', hex);
+      } catch (e) {}
+    }
+    if (img.complete) pick(); else img.onload = pick;
+  })();
   setTimeout(function () { document.getElementById('splash').classList.add('hide'); }, 15000);
 </script>
 </body>
